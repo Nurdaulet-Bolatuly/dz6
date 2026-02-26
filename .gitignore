@@ -1,0 +1,129 @@
+import java.util.*;
+
+
+interface IPaymentStrategy {
+    void pay(double amount);
+}
+
+class CreditCardPayment implements IPaymentStrategy {
+    public void pay(double amount) {
+        System.out.println(amount + " paid using Credit Card");
+    }
+}
+
+class PayPalPayment implements IPaymentStrategy {
+    public void pay(double amount) {
+        System.out.println(amount + " paid using PayPal");
+    }
+}
+
+class CryptoPayment implements IPaymentStrategy {
+    public void pay(double amount) {
+        System.out.println(amount + " paid using Cryptocurrency");
+    }
+}
+
+class PaymentContext {
+    private IPaymentStrategy strategy;
+
+    public void setStrategy(IPaymentStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+    public void executePayment(double amount) {
+        strategy.pay(amount);
+    }
+}
+
+
+
+interface IObserver {
+    void update(double rate);
+}
+
+interface ISubject {
+    void addObserver(IObserver observer);
+    void removeObserver(IObserver observer);
+    void notifyObservers();
+}
+
+class CurrencyExchange implements ISubject {
+    private List<IObserver> observers = new ArrayList<>();
+    private double rate;
+
+    public void setRate(double rate) {
+        this.rate = rate;
+        notifyObservers();
+    }
+
+    public void addObserver(IObserver observer) {
+        observers.add(observer);
+    }
+
+    public void removeObserver(IObserver observer) {
+        observers.remove(observer);
+    }
+
+    public void notifyObservers() {
+        for (IObserver observer : observers) {
+            observer.update(rate);
+        }
+    }
+}
+
+class BankObserver implements IObserver {
+    public void update(double rate) {
+        System.out.println("Bank received new rate: " + rate);
+    }
+}
+
+class InvestorObserver implements IObserver {
+    public void update(double rate) {
+        System.out.println("Investor reacts to rate: " + rate);
+    }
+}
+
+class MobileAppObserver implements IObserver {
+    public void update(double rate) {
+        System.out.println("Mobile App updated rate: " + rate);
+    }
+}
+
+
+
+public class Main {
+    public static void main(String[] args) {
+
+        System.out.println("=== Strategy Pattern ===");
+
+        PaymentContext context = new PaymentContext();
+
+        context.setStrategy(new CreditCardPayment());
+        context.executePayment(100);
+
+        context.setStrategy(new PayPalPayment());
+        context.executePayment(200);
+
+        context.setStrategy(new CryptoPayment());
+        context.executePayment(300);
+
+
+        System.out.println("\n=== Observer Pattern ===");
+
+        CurrencyExchange exchange = new CurrencyExchange();
+
+        IObserver bank = new BankObserver();
+        IObserver investor = new InvestorObserver();
+        IObserver app = new MobileAppObserver();
+
+        exchange.addObserver(bank);
+        exchange.addObserver(investor);
+        exchange.addObserver(app);
+
+        exchange.setRate(500.25);
+
+        exchange.removeObserver(investor);
+
+        exchange.setRate(510.75);
+    }
+}
